@@ -230,6 +230,14 @@ export default function FederatedPage() {
     <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-1 flex-col gap-4 px-4 py-6 sm:px-8 stagger">
       <DashboardNav title="Federated learning" />
 
+      <ExperimentResults />
+
+      <details className="card p-4">
+        <summary className="cursor-pointer text-sm text-foreground">
+          Legacy anomaly pipeline <span className="text-xs text-muted">(pre-flight, anomaly charts, validation gate)</span>
+        </summary>
+        <div className="mt-4 flex flex-col gap-4">
+
       <p className="text-xs leading-relaxed text-muted">
         Rounds train the anomaly head, which judges whether a detection is
         routine for this site. They do not change YOLO or its bounding boxes.
@@ -341,8 +349,9 @@ export default function FederatedPage() {
           </div>
         </div>
       )}
+        </div>
+      </details>
 
-      <ExperimentResults />
 
       {history && <ModelHistory history={history} saver={historyData?.saver ?? []} />}
 
