@@ -14,8 +14,9 @@ export type LabelName = (typeof LABEL_NAMES)[number];
 export const ROUTINE_CLASSES = ["person", "vehicle", "animal", "package"] as const;
 export type RoutineClass = (typeof ROUTINE_CLASSES)[number];
 
-/** rounds.py refuses a round below this many labelled rows on a node. */
-export const MIN_LABELS_PER_NODE = 200;
+/** Usable labelled rows a node needs before a round (decision 2026-11-29: 500;
+ *  run-round-ac.sh passes it to rounds.py as min_samples). */
+export const MIN_LABELS_PER_NODE = 500;
 
 export interface SampleFeatures {
   class: string;
