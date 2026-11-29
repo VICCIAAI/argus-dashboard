@@ -6,7 +6,6 @@ import { DashboardNav } from "@/components/DashboardNav";
 import { PreflightPanel, DetectorQualityPanel } from "@/components/fl/PreflightPanel";
 import { RunHistory } from "@/components/fl/RunHistory";
 import { ModelHistory } from "@/components/fl/ModelHistory";
-import { ExperimentResults } from "@/components/fl/ExperimentResults";
 import { isUnverified } from "@/lib/fl/merge";
 import { TrendChart, type TrendSeries } from "@/components/fl/TrendChart";
 import { useAuth } from "@/hooks/useAuth";
@@ -341,8 +340,6 @@ export default function FederatedPage() {
           </div>
         </div>
       )}
-
-      <ExperimentResults />
 
       {history && <ModelHistory history={history} saver={historyData?.saver ?? []} />}
 
