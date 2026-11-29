@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AMBER } from "@/lib/format";
 import { ExperimentTables, type Experiment, type Score, type Step } from "@/components/fl/ExperimentTables";
+import { DistillationCompare } from "@/components/fl/DistillationCompare";
 
 // At-a-glance view of the 2026-11-29 training experiment (Gio: "digestible at
 // a glance"). Everything shown is computed from the same file as the tables:
@@ -261,6 +262,8 @@ export function ExperimentResults() {
           );
         })}
       </div>
+
+      <DistillationCompare data={data} />
 
       <details className="mt-4">
         <summary className="cursor-pointer text-muted">Details: every step, every test set, confusion matrices</summary>

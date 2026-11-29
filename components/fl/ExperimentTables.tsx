@@ -26,6 +26,14 @@ export type Experiment = {
   tests: Record<TestKey, string>;
   nodes: Record<string, NodeBlock>;
   a_vehicle: { step: string; coco: number | null; own: number | null }[];
+  distill?: {
+    settings: string;
+    plain_key: string;
+    distill_key: string;
+    plain_fed_key: string;
+    distill_fed_key: string;
+    cycles_done?: number;
+  } | null;
 };
 
 const TESTS: TestKey[] = ["meva", "coco", "own"];
