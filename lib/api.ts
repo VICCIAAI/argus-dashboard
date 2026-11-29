@@ -1,5 +1,11 @@
 import { WS_EVENTS_URL } from "./config";
 import type {
+  StreamingState,
+  WifiAccepted,
+  WifiRequest,
+  WifiState,
+} from "./nodeControls";
+import type {
   GenerateResult,
   LabelName,
   LabelProvenance,
@@ -20,6 +26,7 @@ const PROXY_BASE = "/api/argus";
 // A panel polling one of several nodes should give up on a dead one
 // quickly; a Pi that is off leaves the connection hanging otherwise.
 const NODE_READ_TIMEOUT_MS = 4_000;
+const NODE_WRITE_TIMEOUT_MS = 10_000;
 
 /** Adds the proxy's node selector. Without one it uses the picked node. */
 function withNode(path: string, nodeId?: string): string {
@@ -35,6 +42,8 @@ export interface StatusResponse {
   nodes_online: number;
   /** The node's own NODE_NAME, which need not match ARGUS_NODES. */
   node?: string;
+  /** Whether the camera is streaming; absent on nodes without node controls. */
+  streaming?: boolean;
 }
 
 /** One thermal reading from the node (GET /api/system/thermal*). */
@@ -148,6 +157,25 @@ export function createApi(nodeId?: string) {
     getStatus: () => read<StatusResponse>("/status"),
 
     getEvents: () => read<DetectionEvent[]>("/events"),
+
+    getStreaming: () => read<StreamingState>("/node/streaming"),
+
+    setStreaming: (enabled: boolean) =>
+      apiFetch<StreamingState>(withNode("/node/streaming", nodeId), {
+        method: "POST",
+        body: JSON.stringify({ enabled }),
+        signal: AbortSignal.timeout(NODE_WRITE_TIMEOUT_MS),
+      }),
+
+    getWifi: () => read<WifiState>("/node/wifi"),
+
+    /** The body carries the Wi-Fi password: never log it or put it in a URL. */
+    changeWifi: (request: WifiRequest) =>
+      apiFetch<WifiAccepted>(withNode("/node/wifi", nodeId), {
+        method: "POST",
+        body: JSON.stringify(request),
+        signal: AbortSignal.timeout(NODE_WRITE_TIMEOUT_MS),
+      }),
 
     getThermal: () => read<ThermalStatus>("/system/thermal"),
 

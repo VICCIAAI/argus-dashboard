@@ -19,6 +19,7 @@ import {
   MoreIcon,
   NetworkIcon,
   OverviewIcon,
+  PowerIcon,
   SettingsIcon,
   SwipeIcon,
   TagIcon,
@@ -34,6 +35,7 @@ const LINKS = [
   { href: "/dashboard/label", label: "Label", Icon: TagIcon },
   { href: "/dashboard/swipe", label: "Swipe", Icon: SwipeIcon },
   { href: "/dashboard/federated", label: "Federated", Icon: NetworkIcon },
+  { href: "/dashboard/controls", label: "Controls", Icon: PowerIcon },
   { href: "/dashboard/thermal", label: "Thermal", Icon: ThermometerIcon },
   { href: "/dashboard/settings", label: "Settings", Icon: SettingsIcon },
 ] as const;

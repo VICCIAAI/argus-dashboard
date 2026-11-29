@@ -6,6 +6,7 @@ import { findNode } from "@/lib/nodeSessions";
 import { nodeToken } from "@/lib/session";
 import { selectedNode } from "@/lib/selectedNode";
 import { answers } from "@/lib/discovery/scan";
+import { parseStreamingRequest, parseWifiRequest } from "@/lib/nodeControls";
 
 // Server-side proxy to the ARGUS nodes' API.
 //
@@ -39,6 +40,10 @@ const GET_ALLOWED = [
   /^federated\/suggestions$/,
   /^federated\/scores$/,
   /^events\/\d+$/,
+  // Node controls (read side): the camera-streaming switch and the Wi-Fi
+  // state. Exactly these two; nothing else under node/.
+  /^node\/streaming$/,
+  /^node\/wifi$/,
 ];
 
 // Deliberately only labels and machine suggestions, and generating
@@ -52,6 +57,10 @@ const POST_ALLOWED = [
   // Machine labels for events the model is very sure of. Marked machine on
   // the node, never counted as reviewed, never over a person's label.
   /^federated\/autolabel$/,
+  // Node controls (write side). Both bodies are validated below and rebuilt
+  // from the known fields, so nothing else rides along to the node.
+  /^node\/streaming$/,
+  /^node\/wifi$/,
 ];
 
 // The MJPEG stream is an open-ended response; nothing here may be cached
@@ -89,6 +98,10 @@ function forbidden(suffix: string) {
     { error: `Path not proxied: /api/${suffix}` },
     { status: 403 },
   );
+}
+
+function badRequest(error: string) {
+  return NextResponse.json({ error }, { status: 400 });
 }
 
 function unreachable(name: string, baseUrl: string) {
@@ -180,7 +193,23 @@ export async function POST(
   const token = await bearer(node);
   if (!token) return unauthorized();
 
-  const body = await request.text();
+  let body = await request.text();
+
+  // The two node-control writes are checked here, never trusted from the
+  // browser, and re-serialised from the validated fields. The Wi-Fi
+  // password is only ever held in this body: not logged, not put in a URL.
+  if (suffix === "node/streaming" || suffix === "node/wifi") {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(body);
+    } catch {
+      return badRequest("Body must be JSON");
+    }
+    const checked =
+      suffix === "node/wifi" ? parseWifiRequest(parsed) : parseStreamingRequest(parsed);
+    if (!checked.ok) return badRequest(checked.error);
+    body = JSON.stringify(checked.value);
+  }
 
   try {
     const upstream = await fetch(`${node.baseUrl}/api/${suffix}`, {

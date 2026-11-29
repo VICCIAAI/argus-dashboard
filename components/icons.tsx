@@ -119,3 +119,25 @@ export const LogoMark = (props: IconProps) => (
     <circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none" />
   </Icon>
 );
+
+export const PowerIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M12 3.5v8" />
+    <path d="M7 6.5a7.5 7.5 0 1 0 10 0" />
+  </Icon>
+);
+
+export const EyeIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+    <circle cx="12" cy="12" r="2.8" />
+  </Icon>
+);
+
+export const EyeOffIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <path d="M4 4l16 16" />
+    <path d="M9.9 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3 3.8M6.3 7.6A15.8 15.8 0 0 0 2.5 12S6 18.5 12 18.5c1.5 0 2.8-.4 4-1" />
+    <path d="M10 10a2.8 2.8 0 0 0 4 4" />
+  </Icon>
+);
