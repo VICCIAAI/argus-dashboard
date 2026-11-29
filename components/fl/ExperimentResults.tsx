@@ -211,7 +211,7 @@ export function ExperimentResults() {
           const nowStep = step(n.steps, n.lastK);
           const warn =
             n.name === "A"
-              ? { vehicle: `${pct(aFedVehicle)} → ${pct(aNowVehicle)} forgets` }
+              ? { vehicle: `learns vehicles from B and C (up to ${pct(aFedVehicle)}) but forgets them on its own fine-tune (${pct(aNowVehicle)})` }
               : undefined;
           return (
             <div key={n.name} className="rounded-xl border border-border p-3">
@@ -244,12 +244,6 @@ export function ExperimentResults() {
                 now={nowStep?.results.meva}
                 warn={warn}
               />
-              {n.name === "A" && (
-                <div className="mt-2 rounded-lg border border-danger/40 bg-danger/10 px-2 py-1.5 text-danger">
-                  Vehicles: learns them from B and C (up to {pct(aFedVehicle)}) but forgets them on its own
-                  fine-tune ({pct(aNowVehicle)}). Measured on COCO vehicles; A&apos;s own MEVA test has 1 vehicle.
-                </div>
-              )}
 
               <div className="mt-2 rounded-lg border px-2 py-1.5" style={{ borderColor: AMBER, color: AMBER }}>
                 Own cameras:{" "}
