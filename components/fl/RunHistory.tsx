@@ -211,7 +211,7 @@ function RunDetail({
         <div key={round.key} className="text-xs">
           <p className="text-foreground">
             Server round {round.round_num} · {round.num_clients} clients ·{" "}
-            {round.duration_seconds.toFixed(1)} s · server version {round.model_version}
+            {typeof round.duration_seconds === "number" ? round.duration_seconds.toFixed(1) : "?"} s · server version {round.model_version}
           </p>
           {round.aggregation?.detail?.length ? (
             <ul className="mt-1">
@@ -222,7 +222,7 @@ function RunDetail({
                   </span>{" "}
                   <span className="text-foreground">{item.node_id}</span> · {item.reason}
                   {item.cosine !== null ? ` · cosine ${item.cosine}` : ""} · norm{" "}
-                  {item.norm.toFixed(3)}
+                  {typeof item.norm === "number" ? item.norm.toFixed(3) : "not reported"}
                 </li>
               ))}
             </ul>

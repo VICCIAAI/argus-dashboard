@@ -224,7 +224,7 @@ export interface ModelVersion {
   version: number;
   source?: string;
   at?: number;
-  balanced_accuracy?: number;
+  balanced_accuracy?: number | null;
   loss?: number;
   restored_from?: string | null;
   live: boolean;

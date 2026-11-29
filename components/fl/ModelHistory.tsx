@@ -62,7 +62,8 @@ export function ModelHistory({
                         )}
                       </span>
                       <span className="text-right text-muted">
-                        {model.balanced_accuracy !== undefined &&
+                        {/* Rollback versions carry null here: no score was measured. */}
+                        {typeof model.balanced_accuracy === "number" &&
                           `balanced accuracy ${model.balanced_accuracy.toFixed(2)}`}
                         {model.at !== undefined && (
                           <span className="block">{formatEpoch(model.at)}</span>
