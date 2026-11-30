@@ -6,6 +6,7 @@ import { DashboardNav } from "@/components/DashboardNav";
 import { PreflightPanel, DetectorQualityPanel } from "@/components/fl/PreflightPanel";
 import { RunHistory } from "@/components/fl/RunHistory";
 import { ModelHistory } from "@/components/fl/ModelHistory";
+import { LiveRound } from "@/components/fl/LiveRound";
 import { isUnverified } from "@/lib/fl/merge";
 import { TrendChart, type TrendSeries } from "@/components/fl/TrendChart";
 import { useAuth } from "@/hooks/useAuth";
@@ -228,6 +229,8 @@ export default function FederatedPage() {
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-1 flex-col gap-4 px-4 py-6 sm:px-8 stagger">
       <DashboardNav title="Federated learning" />
+
+      <LiveRound />
 
       <p className="text-xs leading-relaxed text-muted">
         Rounds train the anomaly head, which judges whether a detection is
