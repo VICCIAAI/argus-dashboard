@@ -4,7 +4,7 @@
 
 **The dashboard for ARGUS, a distributed AI home security system built on Raspberry Pi camera nodes.**
 
-Watch every camera, review what the AI flags, teach it, and follow its federated training,
+Watch every camera, review what the AI flags, control the nodes and run federated training,
 from a computer or a phone on your own network.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
@@ -14,6 +14,7 @@ from a computer or a phone on your own network.
 ![Raspberry Pi](https://img.shields.io/badge/Raspberry_Pi-5-A22846?logo=raspberrypi&logoColor=white)
 
 <img src="docs/screenshots/overview.png" alt="Overview: summary cards, live cameras and node temperatures" width="100%">
+<br><sub>Overview</sub>
 
 </div>
 
@@ -26,29 +27,19 @@ from a computer or a phone on your own network.
 | 🎥 **Every camera on one screen** | Live video, FPS, accelerator, model version and temperature per node, with an **Enlarge** view |
 | 🚨 **Alerts** | Only what a node judged unusual, with confirm and correct |
 | 💬 **Discord alerts** | Sent by the server with no browser open. **Text only**: no pictures or video |
+| 🧠 **Federated rounds** | Start a round and watch it live, review every finished round, and a **Learn More** tab explaining the method |
+| 🎛️ **Node controls** | Turn camera streaming on or off, per node or all at once, and move a node to another Wi-Fi |
+| 🌡️ **Thermal and power** | Temperature, throttling, fan, power draw and input voltage, with CSV export |
 | 🔎 **Finds the nodes itself** | Searches the local network and matches each node by name, so new networks need no editing |
-| 🧠 **Federated learning** | Rounds are saved automatically, with run history, validation charts and accepted models |
-| 🏷️ **Labeling** | A review queue, a phone swipe game and a staging mode for acted-out events |
-| 🌡️ **Thermal** | Temperature, throttling and fan history, with CSV export |
 | 🔐 **Sign-in** | Checked by the node, then kept in a signed cookie that cannot be forged |
 | 📱 **Phone ready** | Bottom navigation bar and layouts made for small screens |
 
 ## 📸 Screenshots
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/federated.png" alt="Federated learning: validation gate, accepted models and run history"><br><sub><b>Federated learning</b></sub></td>
-    <td width="50%"><img src="docs/screenshots/thermal.png" alt="Thermal monitoring"><br><sub><b>Thermal monitoring</b></sub></td>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><img src="docs/screenshots/login.png" alt="Sign-in screen" width="70%"><br><sub><b>Sign in</b></sub></td>
-  </tr>
-</table>
-
 <div align="center">
+  <img src="docs/screenshots/login.png" alt="Sign-in screen" width="70%"><br><sub><b>Sign in</b></sub>
+  <br><br>
   <img src="docs/screenshots/phone-login.png" alt="Sign-in on a phone" width="30%">
-  <img src="docs/screenshots/phone-thermal.png" alt="Thermal page on a phone" width="30%">
-  <img src="docs/screenshots/phone-menu.png" alt="Phone navigation menu" width="30%">
 </div>
 
 ## 🧩 How it fits together
@@ -64,11 +55,14 @@ flowchart LR
     Pi -- "status, events, video" --> Server
     Server --> Browser
     Pi -- "live events (WebSocket)" --> Browser
+    Server -- "streaming and Wi-Fi controls" --> Pi
+    Runner["Round runner<br/>on the Flower PC"] <--> Server
     Server -- "text-only alerts" --> Discord
     Server <--> Disk
 ```
 
-Detection runs on the nodes. The dashboard never starts a training round and never changes a model.
+Detection and training run on the nodes. A round is started from the dashboard and carried out by a
+separate **round runner** on the computer that hosts the Flower server.
 
 ## 🚀 Quick start
 
@@ -123,9 +117,10 @@ All optional except where noted. See [`.env.local.example`](.env.local.example).
 | `ARGUS_DISCORD_WEBHOOK_URL` | Where alerts are sent. Unset turns alerts off |
 | `ARGUS_DASHBOARD_URL` | Link used in alerts. Defaults to this computer's current address |
 | `ARGUS_ALERT_USER`, `ARGUS_ALERT_PASS` | A node sign-in for background alerts and round saving, if nodes require one |
+| `ARGUS_RUNNER_TOKEN` | Shared secret with the round runner, 32+ characters. Needed to start live rounds |
 | `ARGUS_FLOWER_API` | The federated aggregator's REST address. Default `http://localhost:8090` |
 | `ARGUS_DISCOVERY=off` | Stops the automatic network search (the **Find nodes** button still works) |
-| `ARGUS_FL_SAVER=off` | Stops automatic saving of training rounds |
+| `ARGUS_FL_SAVER=off` | Stops the background copy of each node's latest round |
 | `ARGUS_NODE_PORT` | The nodes' API port. Default `8000` |
 | `ARGUS_SESSION_SECRET` | Cookie signing key. Made automatically if unset |
 | `AUTH_COOKIE_SECURE` | `true` only when served over HTTPS |
@@ -135,20 +130,29 @@ All optional except where noted. See [`.env.local.example`](.env.local.example).
 ## 💾 Your data
 
 Everything the dashboard saves is in `data/` on the computer that runs it, and is ignored by git:
-training history, swipe records, alert state, found node addresses and the signing key.
+round history, alert state, found node addresses and the signing key.
 Copy that folder to move to another computer.
 
 **One dashboard per webhook:** two running at once send every alert twice.
 
-### Import older training rounds
+## 🧠 Live federated rounds
 
-A node reports only its latest round since it started. To bring in earlier ones:
+The **Federated** page starts a round and follows it from start to scoring.
 
-```bash
-ssh <user>@<node> 'cd argus && python3 -' < scripts/collect-fl-rounds.py > node.json
-# stop the dashboard, then:
-node scripts/import-fl-rounds.mjs node.json
-```
+1. The Flower server and the **round runner** (`fl_own/live_runner.py`, kept outside this repository)
+   run on the training computer.
+2. Set the same `ARGUS_RUNNER_TOKEN` (32+ characters) in the dashboard's `.env.local` and for the runner.
+3. Sign in to a node with an **admin** account, then press **Start**. Nodes forget sign-ins when they
+   restart, so sign in again if asked.
+
+If the runner is not connected, the page says it is offline and nothing starts. Finished rounds are
+kept in `data/federated/rounds.json`.
+
+### Older history
+
+An earlier version showed a different history (`data/federated/history.json`). It is still saved in
+the background but no page shows it. `scripts/collect-fl-rounds.py` and
+`scripts/import-fl-rounds.mjs` import a node's older rounds into that file.
 
 ## 🧪 Working without hardware
 
@@ -161,27 +165,32 @@ It has no camera, and **its data is invented**: never present it as real.
 ```
 app/
   login/              sign-in
-  dashboard/          overview, alerts, label, swipe, federated, thermal, settings
+  dashboard/          overview, alerts, federated, controls, thermal, settings
+                      (label and swipe now redirect to the overview)
   api/argus/          server-side proxy to the nodes (allow-listed paths only)
   api/auth|fl|swipe|alerts|discovery/
-components/           shell, overview, node panels, labeling, federated, swipe
-hooks/                live feed, node health, node list
+components/           shell, overview, node panels, federated, controls
+hooks/                live feed, node health, node list, node controls
 lib/
   session.ts          signed session cookies
   discovery/          network search
   alerts/             Discord watcher, retries, dead-letter log
-  fl/                 round saver, merge rules, history store
-  swipe/              swipe and staging records
+  fl/                 live round state, round history and scoring
+  nodeControls.ts     streaming and Wi-Fi request checks
 instrumentation.ts    starts the background services
 proxy.ts              page guard
 scripts/              mock node, round import
+tests/                round arithmetic (node --test tests/roundMath.test.ts)
 ```
 
 ## 🔌 What a node must provide
 
 `POST /api/login` · `GET /api/status` · `GET /api/events` · `POST /api/events/{id}/label` ·
 `WS /ws/events` · `GET /api/camera/stream` · `GET /api/system/thermal[/history]` ·
-`GET /api/federated/{samples,round,head,head/versions,suggestions,scores}`
+`GET|POST /api/node/streaming` · `GET|POST /api/node/wifi` ·
+`GET /api/federated/{samples,round,head,head/versions}`
+
+A node with older software shows controls and power readings as not supported.
 
 ## ⚠️ Good to know
 
@@ -189,6 +198,5 @@ scripts/              mock node, round import
 - Its sign-in protects the dashboard. **Each camera node must be secured on its own.**
 - Node search trusts the names nodes report, so run it on networks you trust.
 - Alerts arrive within a few seconds, while the dashboard computer is on and can reach the nodes and the internet.
-- A training round that is **rejected** while the dashboard is off, followed by a node restart, is not saved automatically.
 
 See [CHANGES.md](CHANGES.md) for what changed in this version.
