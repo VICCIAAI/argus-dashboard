@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { runnerAuthorized, updateLive, type LiveState } from "@/lib/fl/liveRound";
+import { mergeRunnerDone } from "@/lib/fl/roundMath";
+import { updateRounds } from "@/lib/fl/rounds";
 
 // The PC runner's side (token only, no browser session).
 // GET: heartbeat; returns {start: true, runId} once when a start was requested.
@@ -32,5 +34,14 @@ export async function POST(req: Request) {
   for (const k of ALLOWED) if (k in patch) (clean as Record<string, unknown>)[k] = (patch as Record<string, unknown>)[k];
   if (JSON.stringify(clean).length > 200_000) return NextResponse.json({ error: "Too large" }, { status: 413 });
   const next = await updateLive((s) => ({ ...s, ...clean, runnerSeen: Date.now() }));
+  if (next.phase === "done" && clean.results && typeof clean.results === "object") {
+    // Keep every finished round for the history. A failure here must not fail the post.
+    try {
+      await updateRounds((r) =>
+        mergeRunnerDone(r, clean.results as Record<string, unknown>, next.runId, next.nodes, Date.now()));
+    } catch (err) {
+      console.error("saving the finished round failed", err);
+    }
+  }
   return NextResponse.json({ ok: true, phase: next.phase });
 }

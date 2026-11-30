@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   const admin = await adminNode(jar);
   if (!admin) {
     return NextResponse.json({
-      error: "Your admin sign-in on the nodes has expired (nodes forget sign-ins when they restart). Open Controls, sign in to any node with the admin account, then press Start round 2 again.",
+      error: "Your admin sign-in on the nodes has expired (nodes forget sign-ins when they restart). Open Controls, sign in to any node with the admin account, then press Start again.",
     }, { status: 403 });
   }
   const current = await readLive();
