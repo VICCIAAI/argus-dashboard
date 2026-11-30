@@ -80,14 +80,18 @@ function Chart({ samples, soft, hard }: { samples: ThermalSample[]; soft: number
   const lo = Math.min(30, Math.floor(Math.min(...values) / 5) * 5);
   const hi = Math.max(hard + 5, Math.ceil(Math.max(...values) / 5) * 5);
   const fpsMax = Math.max(30, ...samples.map((s) => s.detect_fps ?? 0));
+  const powerPts = samples.filter((s) => s.power_w != null);
+  const powerMax = Math.max(5, Math.ceil(Math.max(0, ...powerPts.map((s) => s.power_w as number))));
 
   const x = (ts: number) => pad.l + ((ts - t0) / span) * (W - pad.l - pad.r);
   const y = (c: number) => pad.t + (1 - (c - lo) / (hi - lo)) * (H - pad.t - pad.b);
   const yf = (f: number) => pad.t + (1 - f / fpsMax) * (H - pad.t - pad.b);
+  const yp = (w: number) => pad.t + (1 - w / powerMax) * (H - pad.t - pad.b);
 
   const tempPath = temps.map((s, i) => `${i ? "L" : "M"}${x(s.ts).toFixed(1)},${y(s.soc_temp_c as number).toFixed(1)}`).join("");
   const fpsPts = samples.filter((s) => s.detect_fps != null);
   const fpsPath = fpsPts.map((s, i) => `${i ? "L" : "M"}${x(s.ts).toFixed(1)},${yf(s.detect_fps as number).toFixed(1)}`).join("");
+  const powerPath = powerPts.map((s, i) => `${i ? "L" : "M"}${x(s.ts).toFixed(1)},${yp(s.power_w as number).toFixed(1)}`).join("");
   const throttled = samples.filter((s) => s.throttled_now.length > 0);
   const ticks = [lo, ...[50, 60, 70, 80, 90].filter((c) => c > lo && c < hi), hi];
   const clock = (ts: number) => new Date(ts * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -114,9 +118,11 @@ function Chart({ samples, soft, hard }: { samples: ThermalSample[]; soft: number
           <rect key={s.ts} x={x(s.ts) - 2} y={pad.t} width={4} height={H - pad.t - pad.b} fill="var(--danger)" opacity={0.25} />
         ))}
         {fpsPath && <path d={fpsPath} fill="none" stroke="var(--muted)" strokeWidth={1.25} opacity={0.6} />}
+        {powerPath && <path d={powerPath} fill="none" stroke={AMBER} strokeWidth={1.5} opacity={0.9} />}
         <path d={tempPath} pathLength={1} className="draw" fill="none" stroke="var(--accent)" strokeWidth={2} />
         <text x={W - pad.r + 6} y={yf(fpsMax) + 4} fontSize={10} fill="var(--muted)">{Math.round(fpsMax)} fps</text>
         <text x={W - pad.r + 6} y={yf(0)} fontSize={10} fill="var(--muted)">0</text>
+        {powerPath && <text x={W - pad.r + 6} y={yp(powerMax) + 16} fontSize={10} fill={AMBER}>{powerMax} W</text>}
         <text x={pad.l} y={H - 6} fontSize={11} fill="var(--muted)">{clock(t0)}</text>
         <text x={W - pad.r} y={H - 6} textAnchor="end" fontSize={11} fill="var(--muted)">{clock(t1)}</text>
       </svg>
@@ -124,6 +130,7 @@ function Chart({ samples, soft, hard }: { samples: ThermalSample[]; soft: number
       <p className="px-2 pb-1 text-xs text-muted">
         <span style={{ color: "var(--accent)" }}>━</span> SoC °C &nbsp;
         <span>━</span> detection FPS (right) &nbsp;
+        <span style={{ color: AMBER }}>━</span> power W (right) &nbsp;
         <span style={{ color: "var(--danger)" }}>▮</span> throttled
       </p>
     </div>
@@ -240,12 +247,22 @@ function ThermalContent() {
         </div>
       </div>
 
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-7">
         <Tile label="SoC now" value={fmt(now?.soc_temp_c, "°C")} color={tempColor(now?.soc_temp_c, soft)} />
         <Tile label={`Peak (${WINDOWS.find((w) => w.minutes === minutes)?.label})`} value={fmt(summary?.temp_max_c, "°C")} color={tempColor(summary?.temp_max_c, soft)} hint={summary ? `avg ${fmt(summary.temp_avg_c, "°C")}` : undefined} />
         <Tile label="Fan" value={now?.fan_rpm == null ? "–" : `${now.fan_rpm} rpm`} />
         <Tile label="CPU clock" value={now?.cpu_mhz == null ? "–" : `${now.cpu_mhz} MHz`} />
         <Tile label="Detect FPS" value={fmt(now?.detect_fps, "")} />
+        <Tile
+          label="Power"
+          value={fmt(now?.power_w, " W")}
+          color={now?.power_w != null ? AMBER : undefined}
+          hint={
+            now?.power_w == null
+              ? "node not reporting"
+              : `${now.input_v != null ? `${now.input_v.toFixed(2)} V in` : ""}${summary?.power_avg_w != null ? ` · avg ${summary.power_avg_w.toFixed(1)} W` : ""}`
+          }
+        />
         <Tile
           label="Soak verdict"
           value={summary ? (summary.pass ? "PASS" : "FAIL") : "–"}

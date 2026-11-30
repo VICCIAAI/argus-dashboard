@@ -56,6 +56,10 @@ export interface ThermalSample {
   /** Throttle flags set at the time of the sample; empty when healthy. */
   throttled_now: string[];
   detect_fps: number | null;
+  /** Board power from the Pi 5 PMIC (sum of rail current x volts); absent on older nodes. */
+  power_w?: number | null;
+  /** Supply voltage at the 5 V input. */
+  input_v?: number | null;
 }
 
 /** pass = stayed under the soft limit with no throttling in the window. */
@@ -67,6 +71,8 @@ export interface ThermalSummary {
   temp_avg_c: number | null;
   throttled_samples: number;
   pass: boolean;
+  power_avg_w?: number | null;
+  power_max_w?: number | null;
 }
 
 export interface ThermalStatus {
