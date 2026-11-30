@@ -41,7 +41,11 @@ export async function POST(req: Request) {
   const body = (await req.json().catch(() => ({}))) as { action?: string };
   if (body.action !== "start") return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   const admin = await adminNode(jar);
-  if (!admin) return NextResponse.json({ error: "Only an admin can start a round. Sign in with a node's admin account." }, { status: 403 });
+  if (!admin) {
+    return NextResponse.json({
+      error: "Your admin sign-in on the nodes has expired (nodes forget sign-ins when they restart). Open Controls, sign in to any node with the admin account, then press Start round 2 again.",
+    }, { status: 403 });
+  }
   const current = await readLive();
   if (ACTIVE.includes(current.phase)) return NextResponse.json({ error: "A round is already running." }, { status: 409 });
   if (!runnerOnline(current)) {
