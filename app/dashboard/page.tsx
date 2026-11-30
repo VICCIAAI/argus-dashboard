@@ -10,7 +10,6 @@ import { NodePanel, type NodeReport } from "@/components/NodePanel";
 import { Sparkline, StatCard } from "@/components/overview/StatCard";
 import { TemperatureChart } from "@/components/overview/TemperatureChart";
 import { RecentAlerts, type NodeAlert } from "@/components/overview/RecentAlerts";
-import { TrainingTools } from "@/components/overview/TrainingTools";
 import type { DetectionEvent, ThermalSample } from "@/lib/api";
 import { downsample, type Sample } from "@/lib/chart";
 import { tempColor } from "@/lib/format";
@@ -244,10 +243,6 @@ export default function DashboardPage() {
             <section className="card rise min-w-0 p-4 sm:p-5">
               <RecentAlerts alerts={alerts} />
             </section>
-          </div>
-
-          <div className="order-4">
-            <TrainingTools nodes={nodes} />
           </div>
         </div>
       )}

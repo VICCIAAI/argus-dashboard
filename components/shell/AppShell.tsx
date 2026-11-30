@@ -21,8 +21,6 @@ import {
   OverviewIcon,
   PowerIcon,
   SettingsIcon,
-  SwipeIcon,
-  TagIcon,
   ThermometerIcon,
 } from "@/components/icons";
 
@@ -32,8 +30,6 @@ import {
 const LINKS = [
   { href: "/dashboard", label: "Overview", Icon: OverviewIcon },
   { href: "/dashboard/alerts", label: "Alerts", Icon: BellIcon },
-  { href: "/dashboard/label", label: "Label", Icon: TagIcon },
-  { href: "/dashboard/swipe", label: "Swipe", Icon: SwipeIcon },
   { href: "/dashboard/federated", label: "Federated", Icon: NetworkIcon },
   { href: "/dashboard/controls", label: "Controls", Icon: PowerIcon },
   { href: "/dashboard/thermal", label: "Thermal", Icon: ThermometerIcon },
@@ -41,7 +37,7 @@ const LINKS = [
 ] as const;
 
 /** The links with their own button on a phone; the rest sit under More. */
-const PHONE_TABS = ["/dashboard", "/dashboard/alerts", "/dashboard/label"];
+const PHONE_TABS = ["/dashboard", "/dashboard/alerts", "/dashboard/federated"];
 
 // The swipe page is a full-screen phone game with its own way back.
 const BARE_PAGES = new Set(["/dashboard/swipe"]);
